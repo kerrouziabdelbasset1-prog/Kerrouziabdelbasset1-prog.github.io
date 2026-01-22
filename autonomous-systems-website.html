@@ -1,0 +1,2095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>[AURA]</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Inter:wght@300;400;500;600&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --black: #0A0A0A;
+            --gold: #D4AF37;
+            --gold-dark: #8B7E3F;
+            --dark-gray: #1A1A1A;
+            --medium-gray: #2A2A2A;
+            --border-gray: #3A3A3A;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--black);
+            color: var(--gold);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Andalusian Pattern Background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M50 0L50 100M0 50L100 50M25 0L25 100M75 0L75 100M0 25L100 25M0 75L100 75' stroke='%23D4AF37' stroke-width='0.3' opacity='0.05' fill='none'/%3E%3Ccircle cx='50' cy='50' r='15' stroke='%23D4AF37' stroke-width='0.3' opacity='0.05' fill='none'/%3E%3Cpath d='M35 35L65 35L65 65L35 65Z' stroke='%23D4AF37' stroke-width='0.3' opacity='0.05' fill='none'/%3E%3C/svg%3E");
+            background-size: 100px 100px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* 3D Book Container */
+        .book-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            perspective: 2000px;
+            z-index: 1000;
+            transition: opacity 0.5s ease;
+        }
+
+        .book-container.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .book {
+            width: 600px;
+            height: 800px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .book.open {
+            transform: rotateY(-180deg);
+        }
+
+        .book-cover,
+        .book-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border: 3px solid var(--gold);
+            box-shadow: 0 20px 60px rgba(212, 175, 55, 0.3);
+        }
+
+        .book-cover {
+            background: linear-gradient(135deg, var(--black) 0%, var(--dark-gray) 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .book-cover::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            bottom: 20px;
+            border: 2px solid var(--gold);
+            opacity: 0.5;
+        }
+
+        .ornamental-top,
+        .ornamental-bottom {
+            width: 150px;
+            height: 2px;
+            background: var(--gold);
+            position: relative;
+            margin: 20px 0;
+        }
+
+        .ornamental-top::before,
+        .ornamental-top::after,
+        .ornamental-bottom::before,
+        .ornamental-bottom::after {
+            content: '';
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: var(--gold);
+            transform: rotate(45deg);
+        }
+
+        .ornamental-top::before { left: -5px; top: -4px; }
+        .ornamental-top::after { right: -5px; top: -4px; }
+        .ornamental-bottom::before { left: -5px; top: -4px; }
+        .ornamental-bottom::after { right: -5px; top: -4px; }
+
+        .book-title {
+            font-size: 72px;
+            font-weight: 900;
+            color: var(--gold);
+            letter-spacing: 8px;
+            text-align: center;
+            text-shadow: 0 0 20px rgba(212, 175, 55, 0.5);
+            z-index: 1;
+        }
+
+        .book-subtitle {
+            font-size: 20px;
+            color: var(--gold);
+            opacity: 0.8;
+            margin-top: 20px;
+            text-align: center;
+            letter-spacing: 3px;
+            z-index: 1;
+        }
+
+        .book-back {
+            background: var(--black);
+            transform: rotateY(180deg);
+        }
+
+        /* Login Gate */
+        .login-gate {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--black);
+            z-index: 900;
+            transition: opacity 0.5s ease;
+        }
+
+        .login-gate.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .login-box {
+            background: var(--dark-gray);
+            border: 2px solid var(--gold);
+            padding: 60px;
+            position: relative;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(212, 175, 55, 0.3);
+        }
+
+        .login-box::before,
+        .login-box::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--gold);
+        }
+
+        .login-box::before {
+            top: 10px;
+            left: 10px;
+            border-right: none;
+            border-bottom: none;
+        }
+
+        .login-box::after {
+            bottom: 10px;
+            right: 10px;
+            border-left: none;
+            border-top: none;
+        }
+
+        .login-title {
+            font-size: 42px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 40px;
+            color: var(--gold);
+        }
+
+        .form-group {
+            margin-bottom: 30px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 14px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--gold);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 15px;
+            background: var(--black);
+            border: 1px solid var(--border-gray);
+            color: var(--gold);
+            font-size: 16px;
+            font-family: 'Inter', sans-serif;
+            transition: border-color 0.3s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--gold);
+        }
+
+        .error-message {
+            color: #ff6b6b;
+            font-size: 14px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .login-button {
+            width: 100%;
+            padding: 15px;
+            background: var(--gold);
+            color: var(--black);
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .login-button:hover {
+            background: var(--gold-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(212, 175, 55, 0.3);
+        }
+
+        /* Dashboard */
+        .dashboard {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            padding: 60px 20px;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .dashboard.visible {
+            opacity: 1;
+        }
+
+        .dashboard-header {
+            text-align: center;
+            margin-bottom: 80px;
+        }
+
+        .dashboard-title {
+            font-size: 64px;
+            font-weight: 900;
+            color: var(--gold);
+            margin-bottom: 20px;
+            letter-spacing: 4px;
+        }
+
+        .dashboard-subtitle {
+            font-size: 18px;
+            color: var(--gold-dark);
+            letter-spacing: 2px;
+        }
+
+        .sections-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(600px, 1fr));
+            gap: 60px;
+        }
+
+        .section {
+            background: var(--dark-gray);
+            border: 2px solid var(--gold);
+            padding: 40px;
+            position: relative;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-gray);
+        }
+
+        .section-title {
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--gold);
+            margin-bottom: 10px;
+        }
+
+        .section-description {
+            font-size: 14px;
+            color: var(--gold-dark);
+            line-height: 1.6;
+        }
+
+        .lessons-grid {
+            display: grid;
+            gap: 20px;
+        }
+
+        .lesson-card {
+            background: var(--black);
+            border: 1px solid var(--border-gray);
+            padding: 25px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .lesson-card:hover:not(.locked) {
+            border-color: var(--gold);
+            transform: translateX(10px);
+            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.2);
+        }
+
+        .lesson-card.locked {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .lesson-icon {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--gold);
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .lesson-card.locked .lesson-icon {
+            border-color: var(--border-gray);
+        }
+
+        .lesson-content {
+            flex: 1;
+        }
+
+        .lesson-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--gold);
+            margin-bottom: 5px;
+        }
+
+        .lesson-card.locked .lesson-title {
+            color: var(--gold-dark);
+        }
+
+        .lesson-description {
+            font-size: 14px;
+            color: var(--gold-dark);
+            line-height: 1.5;
+        }
+
+        .lesson-status {
+            font-size: 12px;
+            color: var(--gold);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .lesson-card.locked .lesson-status {
+            color: var(--border-gray);
+        }
+
+        /* Book Content View */
+        .book-content-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            perspective: 2000px;
+            z-index: 1100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .book-content-container.visible {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .book-pages {
+            width: 90vw;
+            max-width: 1200px;
+            height: 80vh;
+            max-height: 800px;
+            background: var(--dark-gray);
+            border: 3px solid var(--gold);
+            box-shadow: 0 20px 60px rgba(212, 175, 55, 0.3);
+            display: flex;
+            position: relative;
+            transform: scale(0.8) rotateY(-90deg);
+            transition: transform 1s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .book-pages.open {
+            transform: scale(1) rotateY(0deg);
+        }
+
+        .book-page {
+            flex: 1;
+            padding: 60px;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .book-page:first-child {
+            border-right: 2px solid var(--border-gray);
+        }
+
+        .page-header {
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--gold);
+        }
+
+        .page-chapter {
+            font-size: 14px;
+            color: var(--gold-dark);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .page-title {
+            font-size: 42px;
+            color: var(--gold);
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .page-content {
+            color: var(--gold);
+            font-size: 16px;
+            line-height: 1.8;
+        }
+
+        .page-content h3 {
+            font-size: 24px;
+            color: var(--gold);
+            margin: 30px 0 15px;
+        }
+
+        .page-content p {
+            margin-bottom: 20px;
+            opacity: 0.9;
+        }
+
+        .page-content ul {
+            margin: 20px 0;
+            padding-left: 30px;
+        }
+
+        .page-content li {
+            margin-bottom: 12px;
+            opacity: 0.9;
+        }
+
+        .typing-cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1em;
+            background: var(--gold);
+            margin-left: 2px;
+            animation: blink 1s infinite;
+            vertical-align: text-bottom;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        .back-button {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            padding: 12px 30px;
+            background: transparent;
+            color: var(--gold);
+            border: 2px solid var(--gold);
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Playfair Display', serif;
+            z-index: 10;
+        }
+
+        .back-button:hover {
+            background: var(--gold);
+            color: var(--black);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.3);
+        }
+
+        /* Table of Contents */
+        .toc-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .toc-item {
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            background: var(--black);
+            border: 1px solid var(--border-gray);
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            padding-left: 40px;
+        }
+
+        .toc-item::before {
+            content: '';
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 8px;
+            height: 8px;
+            background: var(--gold);
+            border-radius: 50%;
+        }
+
+        .toc-item:hover {
+            border-color: var(--gold);
+            transform: translateX(10px);
+            background: var(--medium-gray);
+        }
+
+        .toc-item.active {
+            border-color: var(--gold);
+            background: var(--medium-gray);
+        }
+
+        .toc-item-number {
+            font-size: 12px;
+            color: var(--gold-dark);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .toc-item-title {
+            font-size: 16px;
+            color: var(--gold);
+            font-weight: 600;
+        }
+
+        /* Gold bullet points */
+        .page-content ul {
+            list-style: none;
+        }
+
+        .page-content li::before {
+            content: '◆';
+            color: var(--gold);
+            font-weight: bold;
+            display: inline-block;
+            width: 1em;
+            margin-left: -1em;
+        }
+
+        /* Digital Seal Section */
+        .digital-seal {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 100;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            opacity: 1;
+            transition: opacity 0.3s ease;
+        }
+
+        .seal-container {
+            background: var(--dark-gray);
+            border: 2px solid var(--gold);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 8px 32px rgba(212, 175, 55, 0.2);
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .seal-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(212, 175, 55, 0.3);
+        }
+
+        .seal-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 14px;
+            color: var(--gold);
+            text-align: center;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .qr-code-container {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qr-code-container canvas {
+            display: block;
+        }
+
+        .cert-button {
+            background: var(--black);
+            border: 2px solid var(--gold);
+            color: var(--gold);
+            padding: 12px 24px;
+            font-family: 'Playfair Display', serif;
+            font-size: 14px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-radius: 8px;
+        }
+
+        .cert-button:hover {
+            background: var(--gold);
+            color: var(--black);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(212, 175, 55, 0.4);
+        }
+
+        /* Certificate Modal */
+        .cert-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(10, 10, 10, 0.95);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .cert-modal.visible {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .cert-card {
+            background: var(--dark-gray);
+            border: 3px solid var(--gold);
+            border-radius: 16px;
+            padding: 60px;
+            max-width: 800px;
+            width: 90%;
+            position: relative;
+            box-shadow: 0 20px 80px rgba(212, 175, 55, 0.4);
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .andalusian-frame {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            right: 15px;
+            bottom: 15px;
+            border: 2px solid var(--gold);
+            border-radius: 12px;
+            pointer-events: none;
+        }
+
+        .andalusian-frame::before,
+        .andalusian-frame::after {
+            content: '';
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--gold);
+        }
+
+        .andalusian-frame::before {
+            top: -2px;
+            left: -2px;
+            border-right: none;
+            border-bottom: none;
+        }
+
+        .andalusian-frame::after {
+            bottom: -2px;
+            right: -2px;
+            border-left: none;
+            border-top: none;
+        }
+
+        .frame-corner-top-right,
+        .frame-corner-bottom-left {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border: 2px solid var(--gold);
+        }
+
+        .frame-corner-top-right {
+            top: -2px;
+            right: -2px;
+            border-left: none;
+            border-bottom: none;
+        }
+
+        .frame-corner-bottom-left {
+            bottom: -2px;
+            left: -2px;
+            border-right: none;
+            border-top: none;
+        }
+
+        .cert-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: var(--gold);
+            font-size: 32px;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            z-index: 10;
+        }
+
+        .cert-close:hover {
+            transform: rotate(90deg);
+            color: var(--gold-dark);
+        }
+
+        .cert-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .cert-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 42px;
+            color: var(--gold);
+            margin-bottom: 10px;
+            letter-spacing: 3px;
+        }
+
+        .cert-subtitle {
+            font-size: 16px;
+            color: var(--gold-dark);
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        .cert-body {
+            margin-top: 30px;
+        }
+
+        .cert-section {
+            margin-bottom: 30px;
+        }
+
+        .cert-section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            color: var(--gold);
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border-gray);
+            padding-bottom: 10px;
+        }
+
+        .cert-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            color: var(--gold-dark);
+            line-height: 1.8;
+        }
+
+        .cert-info-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cert-info-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+            color: var(--gold);
+        }
+
+        .cert-info-value {
+            font-size: 16px;
+            color: var(--gold-dark);
+        }
+
+        .cert-tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .tech-badge {
+            background: var(--black);
+            border: 1px solid var(--gold);
+            color: var(--gold);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            letter-spacing: 1px;
+        }
+
+        .cert-signature {
+            margin-top: 40px;
+            text-align: right;
+            font-family: 'Playfair Display', serif;
+            font-size: 32px;
+            color: var(--gold);
+            font-style: italic;
+        }
+
+        .cert-date {
+            text-align: right;
+            font-size: 14px;
+            color: var(--gold-dark);
+            margin-top: 10px;
+        }
+
+        /* Royal Seal Page */
+        .seal-page {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--black);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1500;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .seal-page.visible {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .seal-page-content {
+            text-align: center;
+            padding: 60px;
+            max-width: 600px;
+        }
+
+        .seal-page-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 48px;
+            color: var(--gold);
+            margin-bottom: 10px;
+            letter-spacing: 3px;
+        }
+
+        .seal-page-title-arabic {
+            font-family: 'Amiri', serif;
+            font-size: 42px;
+            color: var(--gold-dark);
+            margin-bottom: 40px;
+            letter-spacing: 2px;
+        }
+
+        .royal-seal-frame {
+            position: relative;
+            display: inline-block;
+            padding: 40px;
+            background: var(--dark-gray);
+            border: 3px solid var(--gold);
+            border-radius: 16px;
+            margin: 30px 0;
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0%, 100% {
+                box-shadow: 0 0 20px rgba(212, 175, 55, 0.3),
+                            0 0 40px rgba(212, 175, 55, 0.2),
+                            inset 0 0 20px rgba(212, 175, 55, 0.1);
+            }
+            50% {
+                box-shadow: 0 0 30px rgba(212, 175, 55, 0.5),
+                            0 0 60px rgba(212, 175, 55, 0.3),
+                            inset 0 0 30px rgba(212, 175, 55, 0.2);
+            }
+        }
+
+        .royal-seal-frame::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            right: 15px;
+            bottom: 15px;
+            border: 2px solid var(--gold);
+            border-radius: 12px;
+        }
+
+        .seal-corner {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border: 2px solid var(--gold);
+        }
+
+        .seal-corner-tl {
+            top: 8px;
+            left: 8px;
+            border-right: none;
+            border-bottom: none;
+        }
+
+        .seal-corner-tr {
+            top: 8px;
+            right: 8px;
+            border-left: none;
+            border-bottom: none;
+        }
+
+        .seal-corner-bl {
+            bottom: 8px;
+            left: 8px;
+            border-right: none;
+            border-top: none;
+        }
+
+        .seal-corner-br {
+            bottom: 8px;
+            right: 8px;
+            border-left: none;
+            border-top: none;
+        }
+
+        .qr-code-image {
+            display: block;
+            width: 200px;
+            height: 200px;
+            animation: fadeInGold 2s ease-out;
+        }
+
+        @keyframes fadeInGold {
+            0% {
+                opacity: 0;
+                transform: scale(0.8);
+                filter: drop-shadow(0 0 0px rgba(212, 175, 55, 0));
+            }
+            50% {
+                filter: drop-shadow(0 0 20px rgba(212, 175, 55, 0.8));
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+                filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.4));
+            }
+        }
+
+        .seal-signature {
+            margin-top: 30px;
+        }
+
+        .seal-text {
+            font-size: 14px;
+            color: var(--gold-dark);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .seal-text-arabic {
+            font-family: 'Amiri', serif;
+            font-size: 20px;
+            color: var(--gold);
+            margin-top: 15px;
+            font-weight: 700;
+        }
+
+        .seal-close-btn {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            background: transparent;
+            border: 2px solid var(--gold);
+            color: var(--gold);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .seal-close-btn:hover {
+            background: var(--gold);
+            color: var(--black);
+            transform: rotate(90deg);
+        }
+
+        .seal-link {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 30px;
+            background: transparent;
+            border: 2px solid var(--gold);
+            color: var(--gold);
+            text-decoration: none;
+            font-family: 'Playfair Display', serif;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-size: 14px;
+            transition: all 0.3s;
+            border-radius: 8px;
+        }
+
+        .seal-link:hover {
+            background: var(--gold);
+            color: var(--black);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(212, 175, 55, 0.4);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .book {
+                width: 90vw;
+                height: 600px;
+            }
+
+            .book-title {
+                font-size: 48px;
+            }
+
+            .dashboard-title {
+                font-size: 42px;
+            }
+
+            .sections-container {
+                grid-template-columns: 1fr;
+            }
+
+            .section-title {
+                font-size: 28px;
+            }
+
+            .login-box {
+                padding: 40px;
+            }
+
+            .book-pages {
+                flex-direction: column;
+                height: auto;
+            }
+
+            .digital-seal {
+                bottom: 20px;
+                right: 20px;
+                transform: scale(0.9);
+            }
+
+            .cert-card {
+                padding: 40px 30px;
+            }
+
+            .cert-title {
+                font-size: 32px;
+            }
+
+            .cert-signature {
+                font-size: 24px;
+            }
+
+            .seal-page-content {
+                padding: 30px 20px;
+            }
+
+            .seal-page-title {
+                font-size: 32px;
+            }
+
+            .seal-page-title-arabic {
+                font-size: 28px;
+            }
+
+            .royal-seal-frame {
+                padding: 25px;
+            }
+
+            .qr-code-image {
+                width: 160px;
+                height: 160px;
+            }
+
+            .seal-close-btn {
+                top: 20px;
+                right: 20px;
+                width: 40px;
+                height: 40px;
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 3D Book Opening Animation -->
+    <div class="book-container" id="bookContainer">
+        <div class="book" id="book">
+            <div class="book-cover">
+                <div class="ornamental-top"></div>
+                <h1 class="book-title">AURA</h1>
+                <p class="book-subtitle">Autonomous Systems & Open Source</p>
+                <div class="ornamental-bottom"></div>
+            </div>
+            <div class="book-back"></div>
+        </div>
+    </div>
+
+    <!-- Login Gate -->
+    <div class="login-gate hidden" id="loginGate">
+        <div class="login-box">
+            <h2 class="login-title">Enter the Realm</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label class="form-label" for="username">Username</label>
+                    <input 
+                        type="text" 
+                        id="username" 
+                        class="form-input" 
+                        placeholder="Enter username"
+                        autocomplete="off"
+                    >
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <input 
+                        type="password" 
+                        id="password" 
+                        class="form-input" 
+                        placeholder="Enter password"
+                    >
+                </div>
+                <div class="error-message" id="errorMessage">
+                    Invalid credentials. Please try again.
+                </div>
+                <button type="submit" class="login-button">Unlock Knowledge</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="dashboard" id="dashboard">
+        <div class="dashboard-header">
+            <h1 class="dashboard-title">AURA</h1>
+            <p class="dashboard-subtitle">Your Journey Through Knowledge Begins</p>
+        </div>
+
+        <div class="sections-container">
+            <!-- The Autonomous Realm -->
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">The Autonomous Realm</h2>
+                    <p class="section-description">Explore the cutting-edge world of autonomous systems, artificial intelligence, and intelligent machines</p>
+                </div>
+                <div class="lessons-grid">
+                    <div class="lesson-card">
+                        <div class="lesson-icon">01</div>
+                        <div class="lesson-content">
+                            <h3 class="lesson-title">Introduction to Autonomous Systems</h3>
+                            <p class="lesson-description">Discover the fundamentals of self-governing intelligent systems</p>
+                        </div>
+                        <div class="lesson-status">Available</div>
+                    </div>
+
+                    <div class="lesson-card">
+                        <div class="lesson-icon">02</div>
+                        <div class="lesson-content">
+                            <h3 class="lesson-title">Machine Learning Foundations</h3>
+                            <p class="lesson-description">Master the core concepts of learning algorithms and neural networks</p>
+                        </div>
+                        <div class="lesson-status">Available</div>
+                    </div>
+
+                    <div class="lesson-card">
+                        <div class="lesson-icon">03</div>
+                        <div class="lesson-content">
+                            <h3 class="lesson-title">Computer Vision & Perception</h3>
+                            <p class="lesson-description">Learn how machines see and interpret the visual world</p>
+                        </div>
+                        <div class="lesson-status">Available</div>
+                    </div>
+
+                    <div class="lesson-card">
+                        <div class="lesson-icon">04</div>
+                        <div class="lesson-content">
+                            <h3 class="lesson-title">Robotics & Control Systems</h3>
+                            <p class="lesson-description">Understanding physical autonomous agents and their control</p>
+                        </div>
+                        <div class="lesson-status">Available</div>
+                    </div>
+
+                    <div class="lesson-card">
+                        <div class="lesson-icon">05</div>
+                        <div class="lesson-content">
+                            <h3 class="lesson-title">Autonomous Vehicles</h3>
+                            <p class="lesson-description">The technology behind self-driving cars and drones</p>
+                        </div>
+                        <div class="lesson-status">Available</div>
+                    </div>
+
+                    <div class="lesson-card">
+                        <div class="lesson-icon">06</div>
+                        <div class="lesson-content">
+                            <h3 class="lesson-title">Ethics & Safety in AI</h3>
+                            <p class="lesson-description">Responsible development of autonomous intelligent systems</p>
+                        </div>
+                        <div class="lesson-status">Available</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- The Open Source Library -->
+            <div class="section">
+                <div class="section-header">
+                    <h2 class="section-title">The Open Source Library</h2>
+                    <p class="section-description">Master the philosophy and practices of collaborative software development</p>
+                </div>
+                <div class="lessons-grid">
+                    <div class="lesson-card">
+                        <div class="lesson-icon">01</div>
+                        <div class="lesson-content">
+                            <h3 class="lesson-title">Open Source Philosophy</h3>
+                            <p class="lesson-description">Understanding the principles of free and open collaboration</p>
+                        </div>
+                        <div class="lesson-status">Available</div>
+                    </div>
+
+                    <div class="lesson-card">
+                        <div class="lesson-icon">02</div>
+                        <div class="lesson-content">
+                            <h3 class="lesson-title">Git & Version Control</h3>
+                            <p class="lesson-description">Master the tools that power collaborative development</p>
+                        </div>
+                        <div class="lesson-status">Available</div>
+                    </div>
+
+                    <div class="lesson-card">
+                        <div class="lesson-icon">03</div>
+                        <div class="lesson-content">
+                            <h3 class="lesson-title">Contributing to Projects</h3>
+                            <p class="lesson-description">Learn how to contribute effectively to open source</p>
+                        </div>
+                        <div class="lesson-status">Available</div>
+                    </div>
+
+                    <div class="lesson-card">
+                        <div class="lesson-icon">04</div>
+                        <div class="lesson-content">
+                            <h3 class="lesson-title">Licensing & Legal</h3>
+                            <p class="lesson-description">Navigate the legal landscape of open source software</p>
+                        </div>
+                        <div class="lesson-status">Available</div>
+                    </div>
+
+                    <div class="lesson-card">
+                        <div class="lesson-icon">05</div>
+                        <div class="lesson-content">
+                            <h3 class="lesson-title">Building Communities</h3>
+                            <p class="lesson-description">Creating and nurturing open source communities</p>
+                        </div>
+                        <div class="lesson-status">Available</div>
+                    </div>
+
+                    <div class="lesson-card">
+                        <div class="lesson-icon">06</div>
+                        <div class="lesson-content">
+                            <h3 class="lesson-title">Sustainable Open Source</h3>
+                            <p class="lesson-description">Making open source projects financially viable</p>
+                        </div>
+                        <div class="lesson-status">Available</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Book Content View -->
+    <div class="book-content-container" id="bookContentContainer">
+        <div class="book-pages" id="bookPages">
+            <button class="back-button" id="backButton">← Return to Library</button>
+            
+            <!-- Left Page: Table of Contents -->
+            <div class="book-page">
+                <div class="page-header">
+                    <div class="page-chapter" id="chapterName">Chapter</div>
+                    <h2 class="page-title">Table of Contents</h2>
+                </div>
+                <ul class="toc-list" id="tocList">
+                    <!-- Table of contents items will be inserted here -->
+                </ul>
+                <button class="seal-link" id="viewSealFromTOC" style="margin-top: 20px; width: 100%; cursor: pointer;">
+                    View Royal Seal
+                </button>
+            </div>
+            
+            <!-- Right Page: Lesson Content -->
+            <div class="book-page">
+                <div class="page-header">
+                    <div class="page-chapter" id="lessonChapter">Select a Lesson</div>
+                    <h2 class="page-title" id="lessonTitle">Welcome</h2>
+                </div>
+                <div class="page-content" id="lessonContent">
+                    <p>Select a lesson from the table of contents to begin your learning journey.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Royal Seal Page -->
+    <div class="seal-page" id="sealPage">
+        <button class="seal-close-btn" id="sealCloseBtn">&times;</button>
+        
+        <div class="seal-page-content">
+            <h1 class="seal-page-title">The Seal of Knowledge</h1>
+            <p class="seal-page-title-arabic">ختم المعرفة</p>
+            
+            <div class="royal-seal-frame">
+                <div class="seal-corner seal-corner-tl"></div>
+                <div class="seal-corner seal-corner-tr"></div>
+                <div class="seal-corner seal-corner-bl"></div>
+                <div class="seal-corner seal-corner-br"></div>
+                
+                <img 
+                    src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=mailto:kerrouziabdelbasset1@gmail.com&color=d4af37&bgcolor=0a0a0a"
+                    class="qr-code-image"
+                />
+            </div>
+            
+            <div class="seal-signature">
+                <p class="seal-text">Authorized Digital Heritage - 2026</p>
+                <p class="seal-text-arabic">مصمم ومطور من قبل المطور</p>
+                <p class="seal-text">Designed & Developed by [Med-basset]</p>
+            </div>
+            
+            <a href="#" class="seal-link" id="viewSealBtn">View in Book</a>
+        </div>
+    </div>
+
+    <!-- Digital Seal Section -->
+    <div class="digital-seal" id="digitalSeal">
+        <div class="seal-container">
+            <div class="seal-title">Digital Seal</div>
+            <div class="qr-code-container" id="qrContainer">
+                <!-- QR Code will be generated here -->
+            </div>
+        </div>
+        <button class="cert-button" id="certButton">View Certificate</button>
+    </div>
+
+    <!-- Certificate Modal -->
+    <div class="cert-modal" id="certModal">
+        <div class="cert-card">
+            <div class="andalusian-frame">
+                <div class="frame-corner-top-right"></div>
+                <div class="frame-corner-bottom-left"></div>
+            </div>
+            
+            <button class="cert-close" id="certClose">&times;</button>
+            
+            <div class="cert-header">
+                <h1 class="cert-title">AURA</h1>
+                <p class="cert-subtitle">Project Documentation</p>
+            </div>
+            
+            <div class="cert-body">
+                <div class="cert-section">
+                    <h3 class="cert-section-title">Project Information</h3>
+                    <div class="cert-info">
+                        <div class="cert-info-item">
+                            <span class="cert-info-label">Project Name</span>
+                            <span class="cert-info-value">AURA - Autonomous Systems & Open Source</span>
+                        </div>
+                        <div class="cert-info-item">
+                            <span class="cert-info-label">Developer</span>
+                            <span class="cert-info-value" id="developerName">Autonomous Scholar</span>
+                        </div>
+                        <div class="cert-info-item">
+                            <span class="cert-info-label">Type</span>
+                            <span class="cert-info-value">Educational Web Application</span>
+                        </div>
+                        <div class="cert-info-item">
+                            <span class="cert-info-label">Version</span>
+                            <span class="cert-info-value">1.0.0</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="cert-section">
+                    <h3 class="cert-section-title">Technology Stack</h3>
+                    <div class="cert-tech-stack">
+                        <span class="tech-badge">HTML5</span>
+                        <span class="tech-badge">CSS3</span>
+                        <span class="tech-badge">JavaScript ES6+</span>
+                        <span class="tech-badge">CSS 3D Transforms</span>
+                        <span class="tech-badge">QR Code Generation</span>
+                        <span class="tech-badge">Responsive Design</span>
+                        <span class="tech-badge">Custom Animations</span>
+                    </div>
+                </div>
+                
+                <div class="cert-section">
+                    <h3 class="cert-section-title">Features</h3>
+                    <div class="cert-info">
+                        <div class="cert-info-item">
+                            <span class="cert-info-label">Authentication</span>
+                            <span class="cert-info-value">Secure Login System</span>
+                        </div>
+                        <div class="cert-info-item">
+                            <span class="cert-info-label">Content Delivery</span>
+                            <span class="cert-info-value">Interactive Learning Modules</span>
+                        </div>
+                        <div class="cert-info-item">
+                            <span class="cert-info-label">Animation</span>
+                            <span class="cert-info-value">3D Book Opening & Typing Effects</span>
+                        </div>
+                        <div class="cert-info-item">
+                            <span class="cert-info-label">Design</span>
+                            <span class="cert-info-value">Luxury Andalusian Aesthetic</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="cert-signature">AURA</div>
+                <div class="cert-date" id="certDate"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR Code Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <script>
+        // ========================================
+        // AURA - Luxury Educational Platform
+        // Autonomous Systems & Open Source
+        // ========================================
+
+        // Authentication Configuration
+        const CORRECT_USERNAME = '12345678';
+        const CORRECT_PASSWORD = '12345678';
+
+        // ========================================
+        // Course Content Library
+        // ========================================
+        const courseContent = {
+            autonomous: {
+                title: 'The Autonomous Realm',
+                lessons: [
+                    {
+                        id: 'sensors-perception',
+                        title: 'Sensors and Perception',
+                        shortSummary: 'Understanding how autonomous systems sense their environment',
+                        detailedContent: `
+                            <h3>Introduction to Sensors and Perception</h3>
+                            <p>Sensors and perception form the foundation of any autonomous system. These systems must understand their environment before they can make intelligent decisions or take appropriate actions. The perception layer bridges the gap between the physical world and computational reasoning.</p>
+                            
+                            <h3>Key Sensor Technologies</h3>
+                            <p>Modern autonomous systems employ a diverse array of sensor technologies:</p>
+                            <ul>
+                                <li>LiDAR (Light Detection and Ranging) provides precise 3D mapping of surroundings through laser pulses</li>
+                                <li>Camera systems capture rich visual information for object recognition and scene understanding</li>
+                                <li>Radar sensors detect objects and measure velocity using radio waves, effective in adverse weather</li>
+                                <li>Ultrasonic sensors measure proximity for close-range obstacle detection</li>
+                                <li>IMU (Inertial Measurement Units) track acceleration and orientation for motion sensing</li>
+                            </ul>
+                            
+                            <h3>Sensor Fusion</h3>
+                            <p>No single sensor provides complete environmental awareness. Sensor fusion combines data from multiple sources to create a comprehensive understanding. This multi-modal approach compensates for individual sensor limitations and increases system reliability and accuracy.</p>
+                            
+                            <h3>Perception Challenges</h3>
+                            <p>Autonomous perception systems must handle various challenges including varying lighting conditions, weather interference, occluded objects, and dynamic environments. Robust perception algorithms must account for sensor noise, calibration drift, and computational constraints while maintaining real-time performance.</p>
+                        `
+                    },
+                    {
+                        id: 'path-planning',
+                        title: 'Path Planning',
+                        shortSummary: 'Algorithms for navigation and trajectory optimization',
+                        detailedContent: `
+                            <h3>Fundamentals of Path Planning</h3>
+                            <p>Path planning is the computational problem of finding an optimal route from a starting position to a goal location while avoiding obstacles. This capability is essential for any mobile autonomous system, from robotic vacuum cleaners to self-driving vehicles and delivery drones.</p>
+                            
+                            <h3>Classical Planning Algorithms</h3>
+                            <p>Several fundamental algorithms serve as the foundation for path planning:</p>
+                            <ul>
+                                <li>A* (A-star) algorithm uses heuristics to efficiently search the shortest path in graph-based representations</li>
+                                <li>Dijkstra's algorithm guarantees optimal paths by systematically exploring all possibilities</li>
+                                <li>RRT (Rapidly-exploring Random Trees) handles high-dimensional spaces through probabilistic sampling</li>
+                                <li>Dynamic programming approaches solve planning through backward induction from the goal state</li>
+                            </ul>
+                            
+                            <h3>Motion Planning Considerations</h3>
+                            <p>Effective path planning must account for kinematic and dynamic constraints of the physical system. Vehicles cannot make instantaneous turns, drones have minimum turning radii, and robots must respect acceleration limits. Trajectory optimization balances path length, smoothness, and adherence to physical constraints.</p>
+                            
+                            <h3>Real-Time Planning</h3>
+                            <p>Autonomous systems operate in dynamic environments where obstacles move and goals change. Real-time planning algorithms must continuously re-evaluate and adjust paths. Techniques like D* Lite and Anytime Repairing A* enable efficient replanning when new information becomes available.</p>
+                        `
+                    },
+                    {
+                        id: 'control-loops',
+                        title: 'Control Loops',
+                        shortSummary: 'Feedback systems for precise autonomous control',
+                        detailedContent: `
+                            <h3>Introduction to Control Theory</h3>
+                            <p>Control loops are the mechanisms by which autonomous systems execute planned actions and maintain desired states. These feedback systems continuously measure system output, compare it to desired values, and adjust inputs to minimize error. Control theory provides the mathematical foundation for stable and responsive autonomous behavior.</p>
+                            
+                            <h3>PID Control</h3>
+                            <p>The Proportional-Integral-Derivative (PID) controller remains one of the most widely used control algorithms:</p>
+                            <ul>
+                                <li>Proportional term responds to current error magnitude, providing immediate corrective action</li>
+                                <li>Integral term eliminates steady-state error by accumulating past errors over time</li>
+                                <li>Derivative term predicts future error based on rate of change, reducing overshoot</li>
+                                <li>Proper tuning of P, I, and D gains is critical for optimal performance</li>
+                            </ul>
+                            
+                            <h3>Advanced Control Strategies</h3>
+                            <p>Modern autonomous systems often require more sophisticated control approaches. Model Predictive Control (MPC) optimizes control actions over a future time horizon by predicting system behavior. Adaptive control adjusts controller parameters in response to changing system dynamics. Robust control techniques ensure stability despite model uncertainties and external disturbances.</p>
+                            
+                            <h3>State Estimation</h3>
+                            <p>Accurate control requires precise knowledge of system state. Kalman filters and their variants combine noisy sensor measurements with system models to estimate true state. This sensor fusion at the control level enables autonomous systems to operate reliably despite imperfect sensors and uncertain environments.</p>
+                        `
+                    }
+                ]
+            },
+            opensource: {
+                title: 'The Open Source Library',
+                lessons: [
+                    {
+                        id: 'licensing-101',
+                        title: 'Licensing 101',
+                        shortSummary: 'Understanding open source licenses and legal frameworks',
+                        detailedContent: `
+                            <h3>The Foundation of Open Source</h3>
+                            <p>Open source licenses are the legal frameworks that enable collaborative software development. These licenses define the terms under which software can be used, modified, and distributed. Understanding licensing is essential for both contributing to and consuming open source software responsibly.</p>
+                            
+                            <h3>Major License Categories</h3>
+                            <p>Open source licenses fall into several philosophical and practical categories:</p>
+                            <ul>
+                                <li>Permissive licenses (MIT, Apache, BSD) allow maximum freedom with minimal restrictions</li>
+                                <li>Copyleft licenses (GPL, AGPL) require derivative works to maintain the same license</li>
+                                <li>Weak copyleft licenses (LGPL, MPL) balance openness with commercial compatibility</li>
+                                <li>Public domain dedications (Unlicense, CC0) relinquish all copyright claims</li>
+                            </ul>
+                            
+                            <h3>License Compatibility</h3>
+                            <p>When combining code from multiple sources, license compatibility becomes critical. Some licenses cannot be legally combined due to conflicting terms. Permissive licenses generally integrate smoothly with copyleft projects, but copyleft code cannot typically be incorporated into proprietary software. Understanding these interactions prevents legal complications.</p>
+                            
+                            <h3>Choosing the Right License</h3>
+                            <p>Project creators must consider their goals when selecting a license. Permissive licenses maximize adoption and commercial use. Copyleft licenses ensure modifications remain open. Dual licensing strategies allow both open source and commercial models. The choice shapes the project's ecosystem and community dynamics.</p>
+                        `
+                    },
+                    {
+                        id: 'contribution-workflow',
+                        title: 'Contribution Workflow',
+                        shortSummary: 'Best practices for contributing to open source projects',
+                        detailedContent: `
+                            <h3>The Contribution Journey</h3>
+                            <p>Contributing to open source projects follows established workflows that facilitate collaboration among distributed developers. These processes ensure code quality, maintain project consistency, and enable effective review. Understanding and following contribution guidelines demonstrates professionalism and respect for project maintainers.</p>
+                            
+                            <h3>The Fork and Pull Request Model</h3>
+                            <p>Modern open source development primarily uses the fork and pull request workflow:</p>
+                            <ul>
+                                <li>Fork the repository to create your personal copy where you can experiment freely</li>
+                                <li>Clone your fork locally and create a feature branch for your specific changes</li>
+                                <li>Make focused commits with clear, descriptive messages explaining your changes</li>
+                                <li>Push changes to your fork and open a pull request to propose merging into the main project</li>
+                                <li>Engage in code review, addressing feedback and making requested modifications</li>
+                                <li>Maintainers merge approved contributions into the project</li>
+                            </ul>
+                            
+                            <h3>Quality Standards</h3>
+                            <p>Successful contributions meet project quality expectations. Write clean, readable code following established style guides. Include comprehensive tests that verify functionality and prevent regressions. Document changes in commit messages, pull request descriptions, and code comments. Respect coding conventions and architectural patterns already present in the codebase.</p>
+                            
+                            <h3>Communication Excellence</h3>
+                            <p>Open source thrives on clear communication. Search existing issues before creating new ones to avoid duplication. Provide detailed bug reports with reproduction steps and environment information. Discuss significant changes before implementing them to ensure alignment with project direction. Be patient, respectful, and professional in all interactions.</p>
+                        `
+                    },
+                    {
+                        id: 'community-ethics',
+                        title: 'Community Ethics',
+                        shortSummary: 'Building inclusive and sustainable open source communities',
+                        detailedContent: `
+                            <h3>The Heart of Open Source</h3>
+                            <p>Open source communities are built on shared values of collaboration, transparency, and mutual respect. These human elements determine project success far more than technical excellence alone. Ethical community practices create welcoming environments where diverse contributors can thrive and innovate together.</p>
+                            
+                            <h3>Codes of Conduct</h3>
+                            <p>Modern open source projects adopt codes of conduct to establish behavioral expectations:</p>
+                            <ul>
+                                <li>Define acceptable and unacceptable behavior clearly and explicitly</li>
+                                <li>Establish reporting mechanisms for violations and conflicts</li>
+                                <li>Outline enforcement procedures and potential consequences</li>
+                                <li>Create safe spaces where all contributors feel valued and respected</li>
+                                <li>Actively promote inclusive language and diverse perspectives</li>
+                            </ul>
+                            
+                            <h3>Contributor Recognition</h3>
+                            <p>Acknowledging contributions builds community and motivates continued participation. Credit contributors in release notes, documentation, and project communications. Recognize non-code contributions including documentation, design, community management, and user support. Value all forms of participation that advance the project mission.</p>
+                            
+                            <h3>Sustainable Practices</h3>
+                            <p>Long-term community health requires intentional cultivation. Distribute maintenance responsibilities to prevent burnout. Document decision-making processes transparently. Mentor new contributors to develop the next generation of maintainers. Balance innovation with stability to serve both users and developers. Address conflicts constructively and compassionately.</p>
+                        `
+                    }
+                ]
+            }
+        };
+
+        // ========================================
+        // State Management
+        // ========================================
+        let currentChapter = null;
+        let currentLesson = null;
+        let typingInterval = null;
+
+        // ========================================
+        // DOM Element References
+        // ========================================
+        const bookContainer = document.getElementById('bookContainer');
+        const book = document.getElementById('book');
+        const loginGate = document.getElementById('loginGate');
+        const dashboard = document.getElementById('dashboard');
+        const loginForm = document.getElementById('loginForm');
+        const errorMessage = document.getElementById('errorMessage');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const bookContentContainer = document.getElementById('bookContentContainer');
+        const bookPages = document.getElementById('bookPages');
+        const backButton = document.getElementById('backButton');
+        const chapterName = document.getElementById('chapterName');
+        const tocList = document.getElementById('tocList');
+        const lessonChapter = document.getElementById('lessonChapter');
+        const lessonTitle = document.getElementById('lessonTitle');
+        const lessonContent = document.getElementById('lessonContent');
+        const digitalSeal = document.getElementById('digitalSeal');
+        const certButton = document.getElementById('certButton');
+        const certModal = document.getElementById('certModal');
+        const certClose = document.getElementById('certClose');
+        const qrContainer = document.getElementById('qrContainer');
+        const sealPage = document.getElementById('sealPage');
+        const sealCloseBtn = document.getElementById('sealCloseBtn');
+        const viewSealBtn = document.getElementById('viewSealBtn');
+        const viewSealFromTOC = document.getElementById('viewSealFromTOC');
+
+        // ========================================
+        // Royal Seal Page Management
+        // ========================================
+        
+        // Open seal page
+        function openSealPage() {
+            sealPage.classList.add('visible');
+        }
+
+        // Close seal page
+        function closeSealPage() {
+            sealPage.classList.remove('visible');
+        }
+
+        // Event listeners for seal page
+        if (sealCloseBtn) {
+            sealCloseBtn.addEventListener('click', closeSealPage);
+        }
+
+        if (viewSealBtn) {
+            viewSealBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                closeSealPage();
+            });
+        }
+
+        if (viewSealFromTOC) {
+            viewSealFromTOC.addEventListener('click', (e) => {
+                e.preventDefault();
+                openSealPage();
+            });
+        }
+
+        // Close seal page when clicking outside
+        sealPage.addEventListener('click', (e) => {
+            if (e.target === sealPage) {
+                closeSealPage();
+            }
+        });
+
+        // ========================================
+        // QR Code Generation
+        // ========================================
+        function generateQRCode() {
+            // Clear any existing QR code
+            qrContainer.innerHTML = '';
+            
+            // Get current project URL or use placeholder
+            const projectURL = window.location.href || 'https://aura-educational-platform.vercel.app';
+            
+            // Generate QR code
+            new QRCode(qrContainer, {
+                text: projectURL,
+                width: 120,
+                height: 120,
+                colorDark: '#D4AF37',  // Gold color
+                colorLight: '#FFFFFF', // White background
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        }
+
+        // Initialize QR Code when dashboard is visible
+        function initializeDigitalSeal() {
+            if (sessionStorage.getItem('aura_authenticated') === 'true') {
+                digitalSeal.style.display = 'flex';
+                generateQRCode();
+                
+                // Set current date in certificate
+                const certDate = document.getElementById('certDate');
+                const now = new Date();
+                certDate.textContent = now.toLocaleDateString('en-US', { 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                });
+            } else {
+                digitalSeal.style.display = 'none';
+            }
+        }
+
+        // ========================================
+        // Certificate Modal Management
+        // ========================================
+        certButton.addEventListener('click', () => {
+            certModal.classList.add('visible');
+        });
+
+        certClose.addEventListener('click', () => {
+            certModal.classList.remove('visible');
+        });
+
+        // Close modal when clicking outside
+        certModal.addEventListener('click', (e) => {
+            if (e.target === certModal) {
+                certModal.classList.remove('visible');
+            }
+        });
+
+        // Close modal and seal page with Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (certModal.classList.contains('visible')) {
+                    certModal.classList.remove('visible');
+                }
+                if (sealPage.classList.contains('visible')) {
+                    closeSealPage();
+                }
+            }
+        });
+
+        // ========================================
+        // Application Initialization
+        // ========================================
+        const isAuthenticated = sessionStorage.getItem('aura_authenticated') === 'true';
+
+        if (isAuthenticated) {
+            // Skip animations and show dashboard directly
+            bookContainer.classList.add('hidden');
+            loginGate.classList.add('hidden');
+            dashboard.classList.add('visible');
+            // Initialize digital seal for authenticated users
+            initializeDigitalSeal();
+        } else {
+            // Start the book opening animation
+            setTimeout(() => {
+                book.classList.add('open');
+            }, 1000);
+
+            // Show login gate after book opens
+            setTimeout(() => {
+                bookContainer.classList.add('hidden');
+                loginGate.classList.remove('hidden');
+            }, 2500);
+        }
+
+        // ========================================
+        // Authentication Handler
+        // ========================================
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const username = usernameInput.value;
+            const password = passwordInput.value;
+
+            if (username === CORRECT_USERNAME && password === CORRECT_PASSWORD) {
+                // Successful login
+                errorMessage.classList.remove('show');
+                sessionStorage.setItem('aura_authenticated', 'true');
+                
+                // Hide login gate and show dashboard
+                loginGate.classList.add('hidden');
+                setTimeout(() => {
+                    dashboard.classList.add('visible');
+                    // Initialize digital seal after successful login
+                    initializeDigitalSeal();
+                }, 300);
+            } else {
+                // Failed login
+                errorMessage.classList.add('show');
+                usernameInput.value = '';
+                passwordInput.value = '';
+                usernameInput.focus();
+            }
+        });
+
+        // ========================================
+        // Typing Animation Engine
+        // ========================================
+        function typeText(element, html, speed = 10) {
+            // Clear any existing typing animation
+            if (typingInterval) {
+                clearInterval(typingInterval);
+            }
+
+            // Create a temporary div to parse HTML
+            const tempDiv = document.createElement('div');
+            tempDiv.innerHTML = html;
+            const textContent = tempDiv.textContent || tempDiv.innerText;
+            
+            element.innerHTML = '';
+            let charIndex = 0;
+            
+            // Create cursor
+            const cursor = document.createElement('span');
+            cursor.className = 'typing-cursor';
+            element.appendChild(cursor);
+            
+            typingInterval = setInterval(() => {
+                if (charIndex < textContent.length) {
+                    // Insert character before cursor
+                    const textNode = document.createTextNode(textContent[charIndex]);
+                    element.insertBefore(textNode, cursor);
+                    charIndex++;
+                    
+                    // Auto-scroll as content appears
+                    element.scrollTop = element.scrollHeight;
+                } else {
+                    // Typing complete
+                    clearInterval(typingInterval);
+                    typingInterval = null;
+                    
+                    // Replace with formatted HTML
+                    cursor.remove();
+                    element.innerHTML = html;
+                }
+            }, speed);
+        }
+
+        // ========================================
+        // Chapter & Lesson Navigation
+        // ========================================
+        function openChapter(chapterKey) {
+            currentChapter = chapterKey;
+            const chapter = courseContent[chapterKey];
+            
+            // Hide dashboard and digital seal
+            dashboard.style.opacity = '0';
+            digitalSeal.style.opacity = '0';
+            setTimeout(() => {
+                dashboard.style.display = 'none';
+                digitalSeal.style.display = 'none';
+            }, 300);
+            
+            // Update chapter name
+            chapterName.textContent = chapter.title;
+            
+            // Build table of contents
+            tocList.innerHTML = '';
+            chapter.lessons.forEach((lesson, index) => {
+                const tocItem = document.createElement('li');
+                tocItem.className = 'toc-item';
+                tocItem.innerHTML = `
+                    <span class="toc-item-number">Lesson ${index + 1}</span>
+                    <span class="toc-item-title">${lesson.title}</span>
+                `;
+                tocItem.addEventListener('click', () => {
+                    openLesson(chapterKey, index);
+                });
+                tocList.appendChild(tocItem);
+            });
+            
+            // Reset lesson display
+            lessonChapter.textContent = 'Select a Lesson';
+            lessonTitle.textContent = 'Welcome';
+            lessonContent.innerHTML = '<p>Select a lesson from the table of contents to begin your learning journey.</p>';
+            
+            // Show book content with animation
+            bookContentContainer.classList.add('visible');
+            setTimeout(() => {
+                bookPages.classList.add('open');
+            }, 100);
+        }
+
+        // Open lesson function
+        function openLesson(chapterKey, lessonIndex) {
+            const chapter = courseContent[chapterKey];
+            const lesson = chapter.lessons[lessonIndex];
+            currentLesson = lessonIndex;
+            
+            // Update active state in TOC
+            const tocItems = tocList.querySelectorAll('.toc-item');
+            tocItems.forEach((item, index) => {
+                item.classList.toggle('active', index === lessonIndex);
+            });
+            
+            // Update lesson display
+            lessonChapter.textContent = chapter.title;
+            lessonTitle.textContent = lesson.title;
+            
+            // Type the lesson content
+            typeText(lessonContent, lesson.detailedContent, 5);
+        }
+
+        // Back button functionality
+        backButton.addEventListener('click', () => {
+            // Clear typing animation
+            if (typingInterval) {
+                clearInterval(typingInterval);
+                typingInterval = null;
+            }
+            
+            // Hide book content
+            bookPages.classList.remove('open');
+            setTimeout(() => {
+                bookContentContainer.classList.remove('visible');
+                
+                // Show dashboard and digital seal
+                dashboard.style.display = 'block';
+                digitalSeal.style.display = 'flex';
+                setTimeout(() => {
+                    dashboard.style.opacity = '1';
+                    digitalSeal.style.opacity = '1';
+                }, 50);
+            }, 500);
+            
+            // Reset state
+            currentChapter = null;
+            currentLesson = null;
+        });
+
+        // ========================================
+        // Event Handlers - Lesson Card Clicks
+        // ========================================
+        const autonomousCards = document.querySelectorAll('.section:nth-child(1) .lesson-card:not(.locked)');
+        autonomousCards.forEach((card) => {
+            card.addEventListener('click', () => {
+                openChapter('autonomous');
+            });
+        });
+
+        const opensourceCards = document.querySelectorAll('.section:nth-child(2) .lesson-card:not(.locked)');
+        opensourceCards.forEach((card) => {
+            card.addEventListener('click', () => {
+                openChapter('opensource');
+            });
+        });
+
+        // ========================================
+        // Visual Effects - Parallax Background
+        // ========================================
+        document.addEventListener('mousemove', (e) => {
+            const moveX = (e.clientX - window.innerWidth / 2) * 0.01;
+            const moveY = (e.clientY - window.innerHeight / 2) * 0.01;
+            document.body.style.backgroundPosition = `${moveX}px ${moveY}px`;
+        });
+    </script>
+</body>
+</html>
